@@ -1,14 +1,14 @@
-# Project contributions and AI assistance
+# 项目贡献与 AI 使用记录
 
-## AI assistance and verification
+## AI 协助内容与验证方法
 
-| Task or file | Assistance from OpenAI ChatGPT / Codex | Verification |
+| 任务或文件 | OpenAI ChatGPT / Codex 提供的协助 | 验证方法 |
 | --- | --- | --- |
-| Project scope | Suggested booking scenarios and discussed seat reuse and minimum-change planning. | Compared the workflow with the course requirements. |
-| Linux build | Supplied the initial Makefile rules and helped verify the build on Ubuntu under WSL 2. | Ran `make test`, `make demo`, `make run` and `make clean` with g++ 15.2.0. |
-| C++ implementation | Generated the initial train model, planner, file handling and command-line interface in `include/` and `src/`. | Built on Windows and Linux and checked booking conflicts, cancellation and persistence. |
-| Tests and sample data | Created synthetic orders, C++ tests and the restart scripts in `tests/`. | Compared the planner with exhaustive search in 40,960 cases and tested saves across separate processes. |
-| Documentation and Windows scripts | Drafted the README, design notes, demonstration guide, test records, `build.bat` and `demo.bat`. | Checked commands and expected results against local runs. |
-| Ningbo to Nanjing example | Updated the station list, demo instructions and save filenames. | Checked the seat change at Wuxi East and confirmed that previous route files remained unchanged. |
+| 项目选题与范围 | 提出购票场景，讨论如何在不同区间复用座位，以及如何安排座位以减少换座次数。 | 对照课程要求，逐项核查购票流程。 |
+| Linux 构建 | 提供初版 Makefile 构建规则，协助在 WSL 2 的 Ubuntu 环境中验证构建流程。 | 使用 g++ 15.2.0 编译，依次验证 `make test`、`make demo`、`make run` 和 `make clean`。 |
+| C++ 程序实现 | 在 `include/` 和 `src/` 中生成列车模型、座位规划算法、文件读写和命令行界面的初版代码。 | 在 Windows 和 Linux 上编译程序，检查座位冲突、退票和存档恢复。 |
+| 测试与示例数据 | 创建模拟订单，编写 `tests/` 中的 C++ 测试和重启测试脚本。 | 在 40,960 种情况下，将动态规划结果与穷举结果逐一对比，并多次重启程序验证存档能否恢复。 |
+| 项目文档与 Windows 脚本 | 起草 README、设计说明、演示指南和测试记录，编写 `build.bat` 和 `demo.bat` 的初版。 | 在本机运行文档中的命令，对比实际输出与预期结果。 |
+| 宁波到南京的购票示例 | 更新站点列表、演示说明和存档文件名。 | 检查推荐方案是否在无锡东换座，并确认旧线路的存档保持不变。 |
 
-No third-party application code was copied into this project.
+本项目未复制第三方应用程序的源代码。
