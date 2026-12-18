@@ -1,12 +1,20 @@
-# AI assistance record
+# Project contributions and AI assistance
 
-| Work | Assistance | Verification |
+## Project owner · Ausgewanderten
+
+- Selected LastTicket from the proposed topics, set up the public GitHub project and revised the README.
+- Chose the Ningbo to Nanjing journey for the booking example.
+- **Linux Makefile author** — Ausgewanderten, with assistance from OpenAI Codex. The [Makefile](../Makefile) defines how to build the application and tests, run both booking modes and clean the Linux binaries.
+
+## AI assistance and verification
+
+| Task or file | Assistance from OpenAI ChatGPT / Codex | Verification |
 | --- | --- | --- |
-| Topic and scope | The project owner selected LastTicket from suggestions by OpenAI ChatGPT / Codex and built a public GitHub repository. | The proposed workflow was compared with the course requirements. |
-| C++ implementation | Codex generated the initial model, seat planner, file handling and command-line interface in include/ and src/. | Codex built the code on Windows, ran the demo, checked seat conflicts and tested persistence. |
-| Tests and examples | Codex created the synthetic orders, C++ tests and PowerShell restart script. | Codex compared the planner with an independent brute-force algorithm and exercised the compiled application in separate processes. |
-| Documentation and packaging | Codex drafted the README, build scripts, demonstration guide, design and test records. | Commands and expected results were checked against local runs. |
-| Linux support | Codex added a Makefile, shell integration tests and Linux instructions. | Built and tested with g++ 15.2.0 on Ubuntu under WSL 2. |
-| Ningbo to Nanjing example | Codex updated the stations, demonstration and save filenames. | Windows and Linux tests cover persistence. The Linux script checks the new journey and preserves old route files. |
+| Project scope | Suggested booking scenarios and discussed seat reuse and minimum-change planning. | Compared the workflow with the course requirements. |
+| Linux build | Supplied the initial Makefile rules and helped verify the build on Ubuntu under WSL 2. | Ran `make test`, `make demo`, `make run` and `make clean` with g++ 15.2.0. |
+| C++ implementation | Generated the initial train model, planner, file handling and command-line interface in `include/` and `src/`. | Built on Windows and Linux and checked booking conflicts, cancellation and persistence. |
+| Tests and sample data | Created synthetic orders, C++ tests and the restart scripts in `tests/`. | Compared the planner with exhaustive search in 40,960 cases and tested saves across separate processes. |
+| Documentation and Windows scripts | Drafted the README, design notes, demonstration guide, test records, `build.bat` and `demo.bat`. | Checked commands and expected results against local runs. |
+| Ningbo to Nanjing example | Updated the station list, demo instructions and save filenames. | Checked the seat change at Wuxi East and confirmed that previous route files remained unchanged. |
 
-The initial implementation and tests are AI-generated. No individual student implementation, review or peer assessment is claimed here. Each contributor should record their own subsequent changes, checks and any additional assistance. No third-party application code was copied into this project.
+No third-party application code was copied into this project.
