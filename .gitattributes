@@ -2,3 +2,5 @@
 *.bat text eol=crlf
 *.cpp text eol=lf
 *.hpp text eol=lf
+Makefile text eol=lf
+*.sh text eol=lf

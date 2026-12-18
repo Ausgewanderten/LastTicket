@@ -11,6 +11,26 @@ LastTicket 是用 C++11 编写的离线购票模拟器。它按区间记录座�
 | 01A | **上车** | **继续乘坐** | 已售 | 已售 |
 | 01B | 已售 | 已售 | **换到此座** | **到达** |
 
+## 在 Linux 或 WSL 运行
+
+需要 GNU Make 和支持 C++11 的 g++。Ubuntu 或 Debian 如果缺少工具，可先运行 `sudo apt install build-essential git`。已有项目目录时，直接在该目录运行 `make demo`。
+
+```sh
+git clone https://github.com/Ausgewanderten/LastTicket.git
+cd LastTicket
+make demo
+```
+
+| 命令 | 用途 |
+| --- | --- |
+| `make` | 编译 Linux 程序到 `build/lastticket` |
+| `make demo` | 启动演示，首次载入十张示例订单 |
+| `make run` | 启动普通模式，首次为空车 |
+| `make test` | 运行算法、订退票和重启存档测试 |
+| `make clean` | 仅清理 Linux 版程序和测试二进制，保留存档与 Windows 版 |
+
+在 WSL 中直接打开 Windows 项目时，D 盘对应 `/mnt/d`。目录含空格时用双引号包住路径。两套程序在同一目录下会共享存档。
+
 ## 在 Windows 运行
 
 需要支持 C++11 的 MinGW-w64 g++，将其 bin 目录加入 PATH。在仓库根目录打开 PowerShell，运行下列命令。编译、测试和运行均可离线完成。
@@ -19,6 +39,8 @@ LastTicket 是用 C++11 编写的离线购票模拟器。它按区间记录座�
 .\build.bat
 .\demo.bat
 ```
+
+## 试订上海到南京的车票
 
 第一次运行演示时，依次输入下面四行，每行按一次回车。
 
@@ -37,7 +59,7 @@ Seat changes: 1
   01B   Wuxi East -> Nanjing South
 ```
 
-再次打开 `demo.bat`，按 `4` 查看订单。要从空车开始，在项目根目录运行 `.\build\lastticket.exe`。命令行采用英文和 ASCII 字符，方便不同编码的 Windows 终端显示座位图。
+再次运行 `make demo` 或 `demo.bat`，按 `4` 查看订单。普通模式在 Linux 使用 `make run`，Windows 使用 `.\build\lastticket.exe`。命令行采用英文和 ASCII 字符。
 
 ## 六项操作
 
@@ -68,11 +90,6 @@ Seat changes: 1
 .\tests\restart.ps1
 ```
 
-在有 g++ 的 Linux 环境中，可在项目根目录用以下命令构建。
-
-```sh
-g++ -std=c++11 -O2 -Wall -Wextra -pedantic -Iinclude src/train.cpp src/planner.cpp src/main.cpp -o lastticket
-./lastticket --demo
-```
+Linux 的 `make test` 会在临时目录中验证重启和演示数据隔离，测试结束后自动清理该目录。
 
 [类职责与动态规划](docs/design.md) · [测试记录](docs/tests.md) · [演示步骤](docs/demo.md) · [AI 使用记录](docs/ai-use.md)
