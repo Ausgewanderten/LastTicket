@@ -1,0 +1,9 @@
+/build/
+/lastticket
+*.exe
+*.o
+*.ltk
+*.ltk.tmp
+.vscode/
+.idea/
+.DS_Store
