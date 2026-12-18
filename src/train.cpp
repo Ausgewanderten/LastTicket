@@ -7,7 +7,7 @@
 namespace rail {
 
 const std::array<std::string, legs + 1> stations = {{
-    "Shanghai Hongqiao", "Suzhou North", "Wuxi East", "Changzhou North", "Nanjing South"
+    "Ningbo", "Shanghai Hongqiao", "Wuxi East", "Changzhou North", "Nanjing South"
 }};
 const std::array<std::string, seats> labels = {{
     "01A", "01B", "01C", "01D", "01F", "02A", "02B", "02C", "02D", "02F"

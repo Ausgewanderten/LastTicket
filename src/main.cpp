@@ -136,7 +136,8 @@ int main(int argc, char** argv) {
         std::cerr << "Usage: lastticket [--demo]\n";
         return 1;
     }
-    const string path = demo ? "demo.ltk" : "tickets.ltk";
+    // Station indices in the old Shanghai route have different meanings.
+    const string path = demo ? "ningbo-demo.ltk" : "ningbo-tickets.ltk";
     Train train;
     if (!load(train, path, demo)) {
         std::cerr << "Cannot load " << path << (demo ? " or data/demo.txt" : "")

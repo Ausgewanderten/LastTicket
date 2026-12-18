@@ -7,5 +7,6 @@
 | Tests and examples | Codex created the synthetic orders, C++ tests and PowerShell restart script. | Codex compared the planner with an independent brute-force algorithm and exercised the compiled application in separate processes. |
 | Documentation and packaging | Codex drafted the README, build scripts, demonstration guide, design and test records. | Commands and expected results were checked against local runs. |
 | Linux support | Codex added a Makefile, shell integration tests and Linux instructions. | Built and tested with g++ 15.2.0 on Ubuntu under WSL 2. |
+| Ningbo to Nanjing example | Codex updated the stations, demonstration and save filenames. | Windows and Linux tests cover persistence. The Linux script checks the new journey and preserves old route files. |
 
 The initial implementation and tests are AI-generated. No individual student implementation, review or peer assessment is claimed here. Each contributor should record their own subsequent changes, checks and any additional assistance. No third-party application code was copied into this project.
