@@ -1,11 +1,5 @@
 # Project contributions and AI assistance
 
-## Project owner · Ausgewanderten
-
-- Selected LastTicket from the proposed topics, set up the public GitHub project and revised the README.
-- Chose the Ningbo to Nanjing journey for the booking example.
-- **Linux Makefile author** — Ausgewanderten, with assistance from OpenAI Codex. The [Makefile](../Makefile) defines how to build the application and tests, run both booking modes and clean the Linux binaries.
-
 ## AI assistance and verification
 
 | Task or file | Assistance from OpenAI ChatGPT / Codex | Verification |
