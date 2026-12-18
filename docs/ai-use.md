@@ -2,7 +2,7 @@
 
 | Work | Assistance | Verification |
 | --- | --- | --- |
-| Topic and scope | The project owner selected LastTicket from suggestions by OpenAI ChatGPT / Codex and requested a public GitHub repository. | The proposed workflow was compared with the course requirements. |
+| Topic and scope | The project owner selected LastTicket from suggestions by OpenAI ChatGPT / Codex and built a public GitHub repository. | The proposed workflow was compared with the course requirements. |
 | C++ implementation | Codex generated the initial model, seat planner, file handling and command-line interface in include/ and src/. | Codex built the code on Windows, ran the demo, checked seat conflicts and tested persistence. |
 | Tests and examples | Codex created the synthetic orders, C++ tests and PowerShell restart script. | Codex compared the planner with an independent brute-force algorithm and exercised the compiled application in separate processes. |
 | Documentation and packaging | Codex drafted the README, build scripts, demonstration guide, design and test records. | Commands and expected results were checked against local runs. |
