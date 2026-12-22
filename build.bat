@@ -8,9 +8,10 @@ if errorlevel 1 (
     exit /b 1
 )
 set "flags=-std=c++11 -O2 -Wall -Wextra -pedantic -static -Iinclude"
-g++ %flags% src\train.cpp src\planner.cpp src\main.cpp -o build\lastticket.exe
+set "core=src\train.cpp src\planner.cpp src\storage.cpp"
+g++ %flags% %core% src\main.cpp -o build\lastticket.exe
 if errorlevel 1 exit /b 1
-g++ %flags% src\train.cpp src\planner.cpp tests\tests.cpp -o build\tests.exe
+g++ %flags% %core% tests\tests.cpp -o build\tests.exe
 if errorlevel 1 exit /b 1
 build\tests.exe
 if errorlevel 1 exit /b 1

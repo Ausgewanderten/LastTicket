@@ -1,14 +1,11 @@
-#include "train.hpp"
+#include "storage.hpp"
+#include "numbers.hpp"
 #include <algorithm>
-#include <cerrno>
-#include <cstdio>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <sstream>
-#ifdef _WIN32
-#include <windows.h>
-#endif
+
 
 namespace {
 using namespace rail;
@@ -22,33 +19,40 @@ string ask(const string& prompt) {
     return line;
 }
 
-bool finished(std::istringstream& input) {
-    input >> std::ws;
-    return input.eof();
-}
-
 void showMap(const Train& train) {
-    cout << "\n  LASTTICKET     /     G1024     /     SECOND CLASS\n"
+    const Route& route = train.route();
+    cout << "\n  LASTTICKET     /     " << route.code << "     /     SEAT MAP\n"
          << "  ----------------------------------------------------------\n";
-    for (int i = 0; i <= legs; ++i)
-        cout << "  " << i + 1 << "  " << stations[i] << '\n';
-    cout << "\n  Leg   01A  01B  01C   01D  01F   | 02A  02B  02C   02D  02F   Free\n";
-    for (int i = 0; i < legs; ++i) {
-        int free = 0;
-        cout << "  " << i + 1 << "-" << i + 2 << "   ";
-        for (int s = 0; s < seats; ++s) {
-            if (s == 5) cout << " | ";
-            if (s % 5 == 3) cout << ' ';
-            bool taken = train.owner(i, s) != 0;
-            cout << (taken ? "[x]  " : "[ ]  ");
-            if (!taken) ++free;
+    for (int i = 0; i <= train.legCount(); ++i)
+        cout << "  " << i + 1 << "  " << route.stations[i] << '\n';
+
+    // Keep a wide carriage readable on a small terminal.
+    int width = 5;
+    for (const auto& label : route.labels) width = std::max(width, int(label.size()) + 1);
+    const int block = std::min(10, 60 / width);
+    std::vector<int> freeSeats(train.legCount(), 0);
+    for (int i = 0; i < train.legCount(); ++i)
+        for (int s = 0; s < train.seatCount(); ++s)
+            if (!train.owner(i, s)) ++freeSeats[i];
+    cout << "\n  [ ] Available    [x] Booked    Free = total across all seats\n";
+    for (int start = 0; start < train.seatCount(); start += block) {
+        int end = std::min(start + block, train.seatCount());
+        cout << "\n  " << std::left << std::setw(8) << "Leg" << std::right;
+        for (int s = start; s < end; ++s) cout << std::setw(width) << route.labels[s];
+        cout << "  Free\n";
+        for (int i = 0; i < train.legCount(); ++i) {
+            string leg = std::to_string(i + 1) + "-" + std::to_string(i + 2);
+            cout << "  " << std::left << std::setw(8) << leg << std::right;
+            for (int s = start; s < end; ++s)
+                cout << std::setw(width) << (train.owner(i, s) ? "[x]" : "[ ]");
+            cout << std::setw(6) << freeSeats[i] << '\n';
         }
-        cout << std::setw(3) << free << '\n';
     }
-    cout << "  [ ] Available    [x] Booked    | Next seat row\n";
 }
 
-void showPlan(const Plan& plan) {
+void showPlan(const Route& route, const Plan& plan) {
+    const auto& labels = route.labels;
+    const auto& stations = route.stations;
     cout << "  " << (plan.changes() ? "Seat changes: " + std::to_string(plan.changes())
                                        : "Same seat throughout") << '\n';
     int begin = 0;
@@ -64,16 +68,20 @@ void showPlan(const Plan& plan) {
 void reserve(Train& train, bool manual) {
     Trip t;
     std::istringstream input(ask("From and to (e.g. 1 5)"));
-    if (!(input >> t.from >> t.to) || !finished(input) ||
-        t.from < 1 || t.to > legs + 1 || t.from >= t.to) {
-        cout << "Invalid route. Enter two increasing station numbers from 1 to 5.\n";
+    string extra;
+    if (!readNumber(input, t.from) || !readNumber(input, t.to) || (input >> extra) ||
+        t.from < 1 || t.to > train.legCount() + 1 || t.from >= t.to) {
+        cout << "Invalid route. Enter two increasing station numbers from 1 to "
+             << train.legCount() + 1 << " separated by spaces.\n";
         return;
     }
     --t.from;
     --t.to;
     Plan plan{t, {}};
     if (manual) {
-        string label = ask("Seat (e.g. 01A)");
+        const auto& labels = train.route().labels;
+        const auto& stations = train.route().stations;
+        string label = ask("Seat (e.g. " + labels.front() + ")");
         auto seat = std::find(labels.begin(), labels.end(), label);
         if (seat == labels.end()) {
             cout << "Unknown seat. Use a label from the map.\n";
@@ -95,7 +103,7 @@ void reserve(Train& train, bool manual) {
             return;
         }
     }
-    showPlan(plan);
+    showPlan(train.route(), plan);
     string answer = ask("Book this itinerary? [y/N]");
     if (answer != "y" && answer != "Y") {
         cout << "No booking made.\n";
@@ -106,45 +114,38 @@ void reserve(Train& train, bool manual) {
     else cout << "Booking rejected.\n";
 }
 
-bool save(const Train& train, const string& path) {
-    const string tmp = path + ".tmp";
-    std::ofstream out(tmp);
-    if (!out || !train.write(out)) return false;
-    out.close();
-    if (!out) return false;
-#ifdef _WIN32
-    return MoveFileExA(tmp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING) != 0;
-#else
-    return std::rename(tmp.c_str(), path.c_str()) == 0;
-#endif
-}
-
-bool load(Train& train, const string& path, bool demo) {
-    errno = 0;
-    std::ifstream in(path);
-    if (!in && errno == ENOENT) {
-        if (!demo) return true;
-        in.open("data/demo.txt");
-    }
-    return in && train.read(in);
-}
 } // namespace
 
 int main(int argc, char** argv) {
-    const bool demo = argc == 2 && string(argv[1]) == "--demo";
-    if (argc != 1 && !demo) {
-        std::cerr << "Usage: lastticket [--demo]\n";
+    const string arg = argc > 1 ? argv[1] : "";
+    Route route = defaultRoute();
+    Session session{"Local", "ningbo-tickets.ltk", "ningbo-tickets.ltk", Session::Empty};
+    if (argc == 2 && arg == "--demo") {
+        session = {"Demo", "ningbo-demo.ltk", "ningbo-demo.ltk", Session::Example};
+    } else if (argc == 2 && arg == "--demo-fresh") {
+        session = {"Rehearsal", "data/demo.txt", "rehearsal.ltk", Session::Fail};
+    } else if (argc == 2 && arg == "--demo-resume") {
+        session = {"Rehearsal", "rehearsal.ltk", "rehearsal.ltk", Session::Fail};
+    } else if (argc == 3 && arg == "--route") {
+        std::ifstream file(argv[2]);
+        if (!file || !readRoute(file, route)) {
+            std::cerr << "Cannot read route. Check train code, seat labels and station list.\n";
+            return 1;
+        }
+        string path = "route-" + route.code + ".ltk";
+        session = {"Custom", path, path, Session::Empty};
+    } else if (argc != 1) {
+        std::cerr << "Usage: lastticket [--demo | --demo-fresh | --demo-resume | --route FILE]\n";
         return 1;
     }
-    // Station indices in the old Shanghai route have different meanings.
-    const string path = demo ? "ningbo-demo.ltk" : "ningbo-tickets.ltk";
-    Train train;
-    if (!load(train, path, demo)) {
-        std::cerr << "Cannot load " << path << (demo ? " or data/demo.txt" : "")
-                  << ". Check permissions and format. File left untouched.\n";
+    Train train(route);
+    if (!session.load(train)) {
+        std::cerr << "Cannot load " << session.input
+                  << (session.missing == Session::Example ? " or data/demo.txt" : "")
+                  << ". Check the route and file format. File left untouched.\n";
         return 1;
     }
-    cout << (demo ? "Demo" : "Local") << " session  /  " << path << "  /  "
+    cout << session.mode << " session  /  " << session.output << "  /  "
          << train.tickets().size() << " active tickets\n";
     showMap(train);
     for (;;) {
@@ -152,7 +153,7 @@ int main(int argc, char** argv) {
              << "  4  All tickets     5  Cancel ticket     6  Save & exit\n";
         string key = ask("Choice");
         if (!std::cin) {
-            if (save(train, path)) return 0;
+            if (session.save(train)) return 0;
             std::cerr << "Save failed.\n";
             return 1;
         }
@@ -162,17 +163,18 @@ int main(int argc, char** argv) {
             if (train.tickets().empty()) cout << "No active tickets.\n";
             for (const Ticket& ticket : train.tickets()) {
                 cout << "Ticket #" << ticket.id << '\n';
-                showPlan(ticket.plan);
+                showPlan(train.route(), ticket.plan);
             }
         } else if (key == "5") {
             int id;
             std::istringstream input(ask("Ticket number to cancel"));
-            if ((input >> id) && finished(input) && train.cancel(id))
+            string extra;
+            if (readNumber(input, id) && !(input >> extra) && train.cancel(id))
                 cout << "Cancelled ticket #" << id << ".\n";
             else cout << "Invalid or unknown ticket. No changes made.\n";
         } else if (key == "6") {
-            if (save(train, path)) {
-                cout << "Saved to " << path << ".\n";
+            if (session.save(train)) {
+                cout << "Saved to " << session.output << ".\n";
                 return 0;
             }
             std::cerr << "Save failed. Check disk space and permissions, then retry.\n";

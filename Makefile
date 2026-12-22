@@ -1,11 +1,11 @@
 CXX ?= g++
 CXXFLAGS ?= -O2 -Wall -Wextra -pedantic
-CORE := src/train.cpp src/planner.cpp
-HEADER := include/train.hpp
+CORE := src/train.cpp src/planner.cpp src/storage.cpp
+HEADER := include/train.hpp include/storage.hpp include/numbers.hpp
 APP := build/lastticket
 TESTS := build/tests
 
-.PHONY: all run demo test clean
+.PHONY: all run demo demo-fresh demo-resume test clean
 all: $(APP)
 
 build:
@@ -22,6 +22,12 @@ run: $(APP)
 
 demo: $(APP)
 	./$(APP) --demo
+
+demo-fresh: $(APP)
+	./$(APP) --demo-fresh
+
+demo-resume: $(APP)
+	./$(APP) --demo-resume
 
 test: $(TESTS) $(APP)
 	./$(TESTS)

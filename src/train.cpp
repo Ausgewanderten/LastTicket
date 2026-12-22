@@ -1,17 +1,40 @@
 #include "train.hpp"
 #include <algorithm>
 #include <climits>
-#include <istream>
-#include <ostream>
+#include <set>
+#include <stdexcept>
 
 namespace rail {
 
-const std::array<std::string, legs + 1> stations = {{
-    "Ningbo", "Shanghai Hongqiao", "Wuxi East", "Changzhou North", "Nanjing South"
-}};
-const std::array<std::string, seats> labels = {{
-    "01A", "01B", "01C", "01D", "01F", "02A", "02B", "02C", "02D", "02F"
-}};
+const Route& defaultRoute() {
+    static const Route route{
+        "G1024",
+        {"Ningbo", "Shanghai Hongqiao", "Wuxi East", "Changzhou North", "Nanjing South"},
+        {"01A", "01B", "01C", "01D", "01F", "02A", "02B", "02C", "02D", "02F"}
+    };
+    return route;
+}
+
+bool Route::valid() const {
+    const char* alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    if (code.empty() || code.size() > 16 || code.find_first_not_of(alphabet) != std::string::npos ||
+        stations.size() < 2 || stations.size() > 100 || labels.empty() || labels.size() > 200)
+        return false;
+    std::set<std::string> names, ids;
+    for (const auto& name : stations)
+        if (name.empty() || name.size() > 100 || name.front() == ' ' || name.back() == ' ' ||
+            name.find_first_of("\n\r\t") != std::string::npos || !names.insert(name).second)
+            return false;
+    for (const auto& label : labels)
+        if (label.empty() || label.size() > 8 || label.find_first_not_of(alphabet) != std::string::npos ||
+            !ids.insert(label).second) return false;
+    return true;
+}
+
+Train::Train(const Route& route) : layout(route), nextId(1) {
+    if (!layout.valid()) throw std::invalid_argument("Invalid route layout");
+    occupied.assign(legCount(), std::vector<int>(seatCount(), 0));
+}
 
 int Plan::changes() const {
     int count = 0;
@@ -26,12 +49,13 @@ int Train::owner(int leg, int seat) const {
 
 int Train::book(const Plan& plan) {
     const Trip trip = plan.trip;
-    if (!trip.valid() || int(plan.path.size()) != trip.to - trip.from || nextId == INT_MAX)
+    if (!trip.valid(legCount()) || plan.path.size() != std::size_t(trip.to - trip.from) ||
+        nextId == INT_MAX)
         return 0;
     // Check every leg first. Even a conflict on the last leg rejects the entire order.
     for (int leg = trip.from; leg < trip.to; ++leg) {
         int seat = plan.path[leg - trip.from];
-        if (seat < 0 || seat >= seats || owner(leg, seat) != 0) return 0;
+        if (seat < 0 || seat >= seatCount() || owner(leg, seat) != 0) return 0;
     }
     orders.push_back({nextId, plan});
     for (int leg = trip.from; leg < trip.to; ++leg)
@@ -43,52 +67,13 @@ bool Train::cancel(int id) {
     auto it = std::find_if(orders.begin(), orders.end(),
                            [id](const Ticket& t) { return t.id == id; });
     if (it == orders.end()) return false;
-    for (auto& row : occupied)
-        for (int& cell : row)
-            if (cell == id) cell = 0;
+    // The ticket already tells us exactly which cells this order owns.
+    int leg = it->plan.trip.from;
+    for (int seat : it->plan.path) {
+        occupied[leg][seat] = 0;
+        ++leg;
+    }
     orders.erase(it);
-    return true;
-}
-
-bool Train::write(std::ostream& out) const {
-    out << "LASTTICKET 1 " << nextId << ' ' << orders.size() << '\n';
-    for (const Ticket& ticket : orders) {
-        const Plan& plan = ticket.plan;
-        out << ticket.id << ' ' << plan.trip.from << ' ' << plan.trip.to;
-        for (int seat : plan.path) out << ' ' << labels[seat];
-        out << '\n';
-    }
-    out << "END\n";
-    return bool(out);
-}
-
-bool Train::read(std::istream& in) {
-    std::string tag;
-    int version, next, count;
-    if (!(in >> tag >> version >> next >> count) || tag != "LASTTICKET" ||
-        version != 1 || next < 1 || count < 0 || count > legs * seats) return false;
-    Train candidate;
-    for (int i = 0; i < count; ++i) {
-        int id;
-        Trip trip;
-        if (!(in >> id >> trip.from >> trip.to) || !trip.valid() ||
-            id < candidate.nextId || id >= next) return false;
-        Plan plan{trip, {}};
-        for (int leg = trip.from; leg < trip.to; ++leg) {
-            std::string label;
-            if (!(in >> label)) return false;
-            auto seat = std::find(labels.begin(), labels.end(), label);
-            if (seat == labels.end()) return false;
-            plan.path.push_back(int(seat - labels.begin()));
-        }
-        candidate.nextId = id; // cancelled orders leave gaps
-        if (!candidate.book(plan)) return false;
-    }
-    if (!(in >> tag) || tag != "END") return false;
-    in >> std::ws;
-    if (!in.eof() || in.bad()) return false;
-    candidate.nextId = next;
-    *this = candidate;
     return true;
 }
 
