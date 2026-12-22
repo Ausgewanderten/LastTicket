@@ -11,7 +11,7 @@ LastTicket 是用 C++11 编写的离线购票模拟器。它按区间记录座�
 | 01A | **上车** | **继续乘坐** | 已售 | 已售 |
 | 01B | 已售 | 已售 | **换到此座** | **到达** |
 
-## 在 Linux 或 WSL 运行
+## 在Linux运行
 
 需要 GNU Make 和支持 C++11 的 g++。Ubuntu 或 Debian 如果缺少工具，可先运行 `sudo apt install build-essential git`。已有项目目录时，直接在该目录运行 `make demo`。
 
