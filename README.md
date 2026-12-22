@@ -29,8 +29,6 @@ make demo
 | `make test` | 运行算法、订退票和重启存档测试 |
 | `make clean` | 仅清理 Linux 版程序和测试二进制，保留存档与 Windows 版 |
 
-在 WSL 中直接打开 Windows 项目时，D 盘对应 `/mnt/d`。目录含空格时用双引号包住路径。两套程序在同一目录下会共享存档。
-
 ## 在 Windows 运行
 
 需要支持 C++11 的 MinGW-w64 g++，将其 bin 目录加入 PATH。在仓库根目录打开 PowerShell，运行下列命令。编译、测试和运行均可离线完成。
